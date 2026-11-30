@@ -1,0 +1,79 @@
+# Run only against a fresh, isolated test backend with FUNDME_TEST_OTP=246810.
+# Requires a native APK, an Android device/emulator and the Maestro CLI.
+appId: com.fundme.app.testing
+env:
+  PHONE_NUMBER: "08010000991"
+  EMAIL_ADDRESS: "adeola.native@example.com"
+  PIN: "583196"
+---
+- launchApp:
+    clearState: true
+- tapOn: "Get Started"
+- tapOn: "Your name"
+- inputText: "Adeola"
+- tapOn: "Email address"
+- inputText: "${EMAIL_ADDRESS}"
+- tapOn: "Phone number"
+- inputText: "${PHONE_NUMBER}"
+- hideKeyboard
+- tapOn: "Send Verification Code"
+- tapOn: "Verification code"
+- inputText: "246810"
+- tapOn: "Create a 6-digit PIN"
+- inputText: "${PIN}"
+- tapOn: "Confirm your PIN"
+- inputText: "${PIN}"
+- hideKeyboard
+- tapOn: "Create Account"
+- assertVisible: "Keep This Code Safe"
+- tapOn: "I have saved my recovery code"
+- tapOn: "Open My Wallet"
+- assertVisible: "Hello, Adeola.*"
+- tapOn: "Recharge Now"
+- tapOn: "Add a Number"
+- tapOn: "Phone number"
+- inputText: "08012345678"
+- tapOn: "Recipient name"
+- inputText: "Ada"
+- tapOn: "MTN"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Add to Batch"
+    direction: DOWN
+- tapOn: "Add to Batch"
+- tapOn: "Review Batch"
+- assertVisible: "Test funds.*"
+- tapOn: "Enter your 6-digit PIN"
+- inputText: "${PIN}"
+- hideKeyboard
+- tapOn: "Confirm Batch"
+- assertVisible: "Processing Your Recharge.*"
+# Let the host fixture finish the test purchase before checking its result on the device.
+- runScript: resolve-fixture.js
+- scrollUntilVisible:
+    element: "Check Status"
+    direction: DOWN
+- tapOn: "Check Status"
+- assertVisible: "Recharge Successful!"
+- tapOn: "View Receipt"
+- assertVisible: "Batch receipts"
+- assertVisible: "Recipient: Ada.*"
+- tapOn: "Close preview"
+- tapOn: "Back to Home"
+- pressKey: Home
+- launchApp:
+    clearState: false
+- assertVisible: "Unlock fundMe"
+- tapOn: "Your 6-digit PIN"
+- inputText: "${PIN}"
+- hideKeyboard
+- tapOn: "Unlock fundMe"
+- assertVisible: "Hello, Adeola.*"
+- tapOn: "Profile"
+- tapOn: "Authorized Devices"
+- tapOn: "Sign out this device"
+- tapOn: "Confirm with your PIN"
+- inputText: "${PIN}"
+- hideKeyboard
+- tapOn: "Confirm device sign-out"
+- assertVisible: "Get Started"

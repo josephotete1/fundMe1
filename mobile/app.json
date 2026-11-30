@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "fundMe",
+    "slug": "fundme",
+    "version": "0.3.0",
+    "orientation": "portrait",
+    "scheme": "fundme",
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.fundme.app",
+      "versionCode": 3,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.WRITE_CONTACTS"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow fundMe to select a recipient from your contacts."
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "name": "fundMe",
+      "themeColor": "#102F4B"
+    }
+  }
+}

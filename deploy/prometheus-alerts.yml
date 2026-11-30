@@ -1,0 +1,24 @@
+groups:
+  - name: fundme
+    rules:
+      # Alert when the worker has stopped checking in for long enough to delay payment processing.
+      - alert: FundMeWorkerMissing
+        expr: fundme_worker_heartbeat_age_seconds > 180
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: 'fundMe payment worker is not reporting progress' }
+      - alert: FundMeReconciliationRequired
+        expr: fundme_reconciliation_alerts > 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: 'fundMe has payment evidence requiring operator review' }
+      - alert: FundMePendingAirtime
+        expr: fundme_oldest_pending_seconds > 1800
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: 'A recharge has remained pending for more than 30 minutes' }
+      - alert: FundMeApiErrors
+        expr: sum(rate(fundme_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(fundme_http_requests_total[5m])), 0.01) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: 'fundMe API error rate exceeds five percent' }

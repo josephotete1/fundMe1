@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# One free native Python service. No Docker, paid worker, or expiring database.
+# Setup: docs/render.md. Supply a direct external PostgreSQL owner connection.
+previews:
+  generation: 'off'
+
+services:
+  - type: web
+    name: fundme
+    runtime: python
+    branch: release/live-wallet-funding
+    region: frankfurt
+    plan: free
+    # Install the backend and export the Expo web app before Render starts the service.
+    buildCommand: bash deploy/render-build.sh
+    startCommand: python -m fundme.hosting start
+    # Let Render check database connectivity. Operators use /health/ready to check the worker as well.
+    healthCheckPath: /health/database
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: NODE_VERSION
+        value: '24'
+      - key: FUNDME_WEB_DIRECTORY
+        value: mobile/dist/web
+      - key: FUNDME_ENVIRONMENT
+        value: production
+      - key: FUNDME_DATABASE_NETWORK
+        value: public
+      # Prompt for the direct PostgreSQL owner URL. Startup uses it to migrate, then drops owner access.
+      - key: FUNDME_DATABASE_OWNER_URL
+        sync: false
+      - key: FUNDME_RUNTIME_DB_USER
+        value: fundme_runtime
+      - key: FUNDME_RUNTIME_DB_PASSWORD
+        generateValue: true
+      - key: FUNDME_AUTH_SECRET
+        generateValue: true
+      - key: FUNDME_METRICS_TOKEN
+        generateValue: true
+      - key: FUNDME_FLUTTERWAVE_WEBHOOK_SECRET
+        generateValue: true
+      - key: FUNDME_MAX_SYNC_REQUESTS
+        value: '2'
+      - key: FUNDME_PROVIDER_MODE
+        value: live
+      - key: FUNDME_PAYMENT_PROVIDER
+        value: flutterwave
+      - key: FUNDME_FLUTTERWAVE_WEBHOOK_MODE
+        value: verif_hash
+      - key: FUNDME_DEMO_ENABLED
+        value: 'false'
+      # Send sign-in codes through Resend over HTTPS because free web services block outbound SMTP ports.
+      - key: FUNDME_EMAIL_PROVIDER
+        value: resend
+      - key: FUNDME_TERMII_API_KEY
+        value: ''
+      - key: FUNDME_AIRTIME_PROVIDER
+        value: ''
+      - key: FUNDME_PUSH_ENABLED
+        value: 'false'
+      - key: FUNDME_RESEND_API_KEY
+        sync: false
+      - key: FUNDME_EMAIL_FROM
+        sync: false
+      - key: FUNDME_FLUTTERWAVE_SECRET_KEY
+        sync: false
+      - key: FUNDME_FLUTTERWAVE_ACCOUNT_ID
+        sync: false
